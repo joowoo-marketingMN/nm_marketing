@@ -8,7 +8,7 @@ import { IDEA_SOURCES, IDEA_STATUSES, type IdeaStatus } from "@/lib/content-opti
 import { listServices } from "@/lib/contents";
 import { todayStr } from "@/lib/dates";
 import { countIdeasByStatus, listIdeas } from "@/lib/ideas";
-import { countNewNews, ensureWeeklyNews, lastFetchedAt, listNews } from "@/lib/news";
+import { countNewNews, ensureWeeklyNews, lastFetchedAt, listNews, newsStats } from "@/lib/news";
 
 const EMPTY_TEXT: Record<IdeaStatus, string> = {
   candidate: "아직 후보 소재가 없어요. 떠오른 아이디어를 가볍게 적어두세요.",
@@ -94,9 +94,10 @@ export default async function IdeasPage({ searchParams }: PageProps<"/ideas">) {
 
       {isNews ? (
         <NewsBoard
-          items={listNews(one(params.all) === "1")}
-          includeRead={one(params.all) === "1"}
+          items={listNews(one(params.unread) !== "1")}
+          includeRead={one(params.unread) !== "1"}
           lastFetched={lastFetchedAt()}
+          stats={newsStats()}
         />
       ) : (
         <IdeaBoard

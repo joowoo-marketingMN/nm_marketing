@@ -252,6 +252,47 @@ export function linkNewsToIdea(newsId: number, ideaId: number): void {
   db.prepare("UPDATE news_items SET idea_id = ?, status = 'read' WHERE id = ?").run(ideaId, newsId);
 }
 
+// ── 한눈에 보는 통계 ─────────────────────────────────────────
+
+export type NewsStats = {
+  total: number; // 지금 목록에 있는 소식 수 (아래 목록 합과 같아요)
+  byTopic: Record<string, number>; // 주제별 개수
+  thisWeek: number; // 그중 최근 7일에 나온 기사
+  lastWeek: number; // 그 앞 7일에 나온 기사 (늘었는지 줄었는지 비교용)
+  sentToIdeas: number; // 소재로 보낸 개수
+  topKeywords: { keyword: string; n: number }[]; // 많이 걸린 검색어 3개
+};
+
+export function newsStats(): NewsStats {
+  const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString();
+  const week = daysAgo(7);
+  const twoWeeks = daysAgo(14);
+  const alive = "status <> 'hidden'";
+
+  const count = (sql: string, ...p: (string | number)[]) =>
+    queryOne<{ n: number }>(sql, ...p)?.n ?? 0;
+
+  return {
+    total: count(`SELECT COUNT(*) AS n FROM news_items WHERE ${alive}`),
+    byTopic: Object.fromEntries(
+      queryAll<{ topic: string; n: number }>(
+        `SELECT topic, COUNT(*) AS n FROM news_items WHERE ${alive} GROUP BY topic`,
+      ).map((r) => [r.topic, r.n]),
+    ),
+    thisWeek: count(`SELECT COUNT(*) AS n FROM news_items WHERE ${alive} AND published_at >= ?`, week),
+    lastWeek: count(
+      `SELECT COUNT(*) AS n FROM news_items WHERE ${alive} AND published_at >= ? AND published_at < ?`,
+      twoWeeks,
+      week,
+    ),
+    sentToIdeas: count("SELECT COUNT(*) AS n FROM news_items WHERE idea_id IS NOT NULL"),
+    topKeywords: queryAll<{ keyword: string; n: number }>(
+      `SELECT keyword, COUNT(*) AS n FROM news_items
+        WHERE ${alive} GROUP BY keyword ORDER BY n DESC, keyword LIMIT 3`,
+    ),
+  };
+}
+
 export function getNews(id: number): NewsItem | undefined {
   return queryOne<NewsItem>(
     `SELECT id, title, link, press, topic, keyword, published_at, status, idea_id
