@@ -31,6 +31,7 @@ const INCLUDE = [
   "AGENTS.md",
   "wiseMate 설치.bat",
   "wiseMate 꾸러미 만들기.bat",
+  "wiseMate 바로실행 꾸러미 만들기.bat",
   "start-wisemate.bat",
   "update-wisemate.bat",
   "add-user.bat",

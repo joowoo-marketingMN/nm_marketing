@@ -10,7 +10,8 @@
     "add-user": "node scripts/add-user.mjs",
     "seed-dev": "node scripts/seed-dev.mjs --dev",
     "backup": "node scripts/backup.mjs",
-    "package": "node scripts/make-package.mjs"
+    "package": "node scripts/make-package.mjs",
+    "portable": "node scripts/make-portable.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

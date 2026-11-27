@@ -67,7 +67,12 @@
 - **코드 수정 후 반영 순서:** 개발 서버(3001)에서 확인 → 사용자가 서버 창 닫기 → `update-wisemate.bat` → `start-wisemate.bat`.
 - 바탕화면 **wiseMate 폴더**에 바로가기 모음: 켜기 / 업데이트 / 계정 만들기 / 열기 / 수정 요청 메모.
   바로가기와 자동 시작 등록은 `scripts/make-shortcuts.ps1`이 만든다(설치 때 자동 실행, 다시 돌려도 안전).
-- **다른 PC에 설치:** `npm run package`(바탕화면 아닌 폴더의 `wiseMate 꾸러미 만들기.bat`)로
+- **다른 PC에 쓰게 하는 방법 2가지**
+  1. **바로 실행 꾸러미(추천)** — `wiseMate 바로실행 꾸러미 만들기.bat` (= build + `npm run portable`).
+     `next.config.ts`의 `output: "standalone"` 결과에 이 PC의 node.exe를 얹어 묶는다(약 46MB).
+     받는 PC는 Node.js 설치도 인터넷도 필요 없고, 압축을 풀어 `wiseMate 켜기`만 누르면 된다.
+     만드는 코드는 `scripts/make-portable.mjs`. 소스 코드는 들어가지 않는다.
+  2. **소스 코드 꾸러미:** `npm run package`(바탕화면 아닌 폴더의 `wiseMate 꾸러미 만들기.bat`)로
   `문서\wiseMate-배포\wiseMate-설치-날짜.zip`(약 0.5MB)을 만든다. 업무 데이터·node_modules·.next는 빼고 코드만 담는다.
   받는 PC는 압축을 풀고 `wiseMate 설치.bat` 실행 → Node.js 확인 → npm install → build → 바로가기 생성.
   받는 쪽 안내는 `설치 안내.txt`(설치 끝나면 메모장으로 자동으로 열림).
