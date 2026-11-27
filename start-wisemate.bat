@@ -3,6 +3,15 @@ chcp 65001 >nul
 title wiseMate server (do not close)
 cd /d "%~dp0"
 
+rem 0) Already running? Then do nothing.
+rem    (Windows startup may run this while the user also clicked the desktop icon.)
+netstat -an | findstr /C:":3000" | findstr /C:"LISTENING" >nul
+if not errorlevel 1 (
+  echo [wiseMate] Already running. Open http://localhost:3000
+  timeout /t 5 >nul
+  exit /b 0
+)
+
 rem 1) Build once if it has never been built
 if not exist ".next\BUILD_ID" (
   echo [wiseMate] First run - building the program...
