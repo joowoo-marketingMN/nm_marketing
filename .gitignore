@@ -44,3 +44,10 @@ next-env.d.ts
 /data/
 /data-dev/
 /backups/
+
+# 윈도우가 자동으로 만드는 숨김 파일
+desktop.ini
+Thumbs.db
+
+# 다른 PC용 설치 꾸러미 만들 때 쓰는 임시 결과물
+/wiseMate-배포/

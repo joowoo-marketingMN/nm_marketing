@@ -66,6 +66,12 @@
 - 복원: 서버 끄기 → 백업 파일을 `data\workspace.db`로 덮어쓰기 → 켜기.
 - **코드 수정 후 반영 순서:** 개발 서버(3001)에서 확인 → 사용자가 서버 창 닫기 → `update-wisemate.bat` → `start-wisemate.bat`.
 - 바탕화면 **wiseMate 폴더**에 바로가기 모음: 켜기 / 업데이트 / 계정 만들기 / 열기 / 수정 요청 메모.
+  바로가기와 자동 시작 등록은 `scripts/make-shortcuts.ps1`이 만든다(설치 때 자동 실행, 다시 돌려도 안전).
+- **다른 PC에 설치:** `npm run package`(바탕화면 아닌 폴더의 `wiseMate 꾸러미 만들기.bat`)로
+  `문서\wiseMate-배포\wiseMate-설치-날짜.zip`(약 0.5MB)을 만든다. 업무 데이터·node_modules·.next는 빼고 코드만 담는다.
+  받는 PC는 압축을 풀고 `wiseMate 설치.bat` 실행 → Node.js 확인 → npm install → build → 바로가기 생성.
+  받는 쪽 안내는 `설치 안내.txt`(설치 끝나면 메모장으로 자동으로 열림).
+  **주의:** .bat 안의 한글은 cmd 창에서 깨진다. bat 메시지는 영어로 쓰고 한글 설명은 .txt로 뺄 것.
 - **자동 시작:** 윈도우 시작 프로그램 폴더에 `wiseMate 자동 시작.lnk`(최소화 실행).
   `start-wisemate.bat` 맨 앞에 3000 포트 확인이 있어 이미 켜져 있으면 그냥 끝난다(중복 실행 방지).
 
