@@ -96,3 +96,26 @@ CREATE TABLE IF NOT EXISTS tasks (
   completed_at TEXT,                           -- 완료한 시각
   deleted_at   TEXT                            -- 삭제한 시각 (휴지통용, 비어 있으면 살아 있음)
 );
+
+-- 업계 소식 (매주 월요일 구글 뉴스 검색으로 모아 옴)
+CREATE TABLE IF NOT EXISTS news_items (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  title        TEXT NOT NULL,
+  title_key    TEXT NOT NULL DEFAULT '',        -- 같은 사건의 중복 기사를 걸러내는 비교용 문자열
+  link         TEXT NOT NULL UNIQUE,
+  press        TEXT NOT NULL DEFAULT '',        -- 언론사
+  topic        TEXT NOT NULL DEFAULT 'ai',      -- 주제 (messaging / edoc / ai)
+  keyword      TEXT NOT NULL DEFAULT '',        -- 어떤 검색어로 걸렸는지
+  published_at TEXT NOT NULL,                   -- 기사 발행 시각
+  fetched_at   TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+  status       TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'read', 'hidden')),
+  idea_id      INTEGER REFERENCES ideas(id)     -- 소재로 보냈으면 그 소재 번호
+);
+CREATE INDEX IF NOT EXISTS idx_news_published ON news_items(published_at DESC);
+CREATE INDEX IF NOT EXISTS idx_news_title_key ON news_items(title_key);
+
+-- 프로그램이 기억해 둬야 하는 간단한 값 (예: 뉴스를 마지막으로 모은 시각)
+CREATE TABLE IF NOT EXISTS app_state (
+  key   TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);

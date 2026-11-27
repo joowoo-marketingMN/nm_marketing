@@ -66,11 +66,15 @@ type IdeaInput = {
   status: IdeaStatus;
 };
 
-export function createIdea(i: IdeaInput, createdBy: number) {
-  db.prepare(
-    `INSERT INTO ideas (title, body, service_id, format, source, ref_url, status, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(i.title, i.body, i.service_id, i.format, i.source, i.ref_url, i.status, createdBy);
+// 새 소재를 만들고, 만들어진 소재 번호를 돌려줍니다.
+export function createIdea(i: IdeaInput, createdBy: number): number {
+  const result = db
+    .prepare(
+      `INSERT INTO ideas (title, body, service_id, format, source, ref_url, status, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(i.title, i.body, i.service_id, i.format, i.source, i.ref_url, i.status, createdBy);
+  return Number(result.lastInsertRowid);
 }
 
 export function updateIdea(id: number, i: IdeaInput) {

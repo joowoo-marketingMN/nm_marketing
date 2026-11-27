@@ -8,6 +8,7 @@ import { FORMATS, IDEA_SOURCES, type Format, type IdeaSource } from "@/lib/conte
 import { contentsBetween, listServices } from "@/lib/contents";
 import { contentProgress, recentIdeas, weekTasks } from "@/lib/dashboard";
 import { addDays, longKoreanDate, mondayOf, shortDate, todayStr } from "@/lib/dates";
+import { countNewNews, ensureWeeklyNews } from "@/lib/news";
 import { myOverdueTasks, myTasksForDay } from "@/lib/tasks";
 
 // 흰색 둥근 카드
@@ -54,6 +55,9 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
   const progress = contentProgress(today.slice(0, 7));
 
   const ideas = recentIdeas(4);
+  // 월요일 아침 10시가 지났는데 아직 안 모았으면 업계 소식을 모아 옵니다.
+  await ensureWeeklyNews();
+  const newsCount = countNewNews();
 
   return (
     <div className="mx-auto max-w-7xl">
@@ -138,6 +142,14 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
         <div className="mb-3 flex items-center justify-between px-1">
           <h2 className="text-base font-bold">최근 마케팅 인사이트</h2>
           <div className="flex items-center gap-3">
+            {newsCount > 0 && (
+              <Link
+                href="/ideas?status=news"
+                className="rounded-full bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-100 break-keep"
+              >
+                📰 새 업계 소식 {newsCount}건
+              </Link>
+            )}
             <Link
               href="/ideas/extract"
               className="rounded-full bg-blue-500 px-4 py-1.5 text-xs font-semibold text-white hover:bg-blue-600"

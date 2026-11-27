@@ -2,11 +2,13 @@ import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import IdeaBoard from "@/components/ideas/IdeaBoard";
 import IdeaFilters from "@/components/ideas/IdeaFilters";
+import NewsBoard from "@/components/ideas/NewsBoard";
 import { listUsers, requireUser } from "@/lib/auth";
 import { IDEA_SOURCES, IDEA_STATUSES, type IdeaStatus } from "@/lib/content-options";
 import { listServices } from "@/lib/contents";
 import { todayStr } from "@/lib/dates";
 import { countIdeasByStatus, listIdeas } from "@/lib/ideas";
+import { countNewNews, ensureWeeklyNews, lastFetchedAt, listNews } from "@/lib/news";
 
 const EMPTY_TEXT: Record<IdeaStatus, string> = {
   candidate: "아직 후보 소재가 없어요. 떠오른 아이디어를 가볍게 적어두세요.",
@@ -20,17 +22,24 @@ export default async function IdeasPage({ searchParams }: PageProps<"/ideas">) {
   const params = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
+  // 업계 소식 탭인지 먼저 확인 (소재 4개 탭 + 소식 탭)
+  const isNews = one(params.status) === "news";
+  await ensureWeeklyNews(); // 월요일 10시가 지났는데 아직 안 모았으면 지금 모아요
+  const newsCount = countNewNews();
+
   const status = (one(params.status) in IDEA_STATUSES ? one(params.status) : "candidate") as IdeaStatus;
   const services = listServices();
   const members = listUsers().map(({ id, name, color }) => ({ id, name, color }));
   const q = one(params.q).trim().slice(0, 100);
 
-  const ideas = listIdeas({
-    status,
-    serviceId: services.find((s) => String(s.id) === one(params.service))?.id ?? null,
-    source: one(params.source) in IDEA_SOURCES ? one(params.source) : null,
-    q,
-  });
+  const ideas = isNews
+    ? []
+    : listIdeas({
+        status,
+        serviceId: services.find((s) => String(s.id) === one(params.service))?.id ?? null,
+        source: one(params.source) in IDEA_SOURCES ? one(params.source) : null,
+        q,
+      });
   const counts = countIdeasByStatus();
 
   // 탭을 바꿔도 서비스·출처·검색 필터는 유지
@@ -60,25 +69,46 @@ export default async function IdeasPage({ searchParams }: PageProps<"/ideas">) {
               key={value}
               href={tabHref(value)}
               className={`rounded-md px-3 py-1.5 text-sm ${
-                status === value ? "bg-white font-medium" : "text-gray-500 hover:text-gray-900"
+                !isNews && status === value ? "bg-white font-medium" : "text-gray-500 hover:text-gray-900"
               }`}
             >
               {label} <span className="text-gray-400">{counts[value] ?? 0}</span>
             </Link>
           ))}
+          <Link
+            href="/ideas?status=news"
+            className={`rounded-md px-3 py-1.5 text-sm ${
+              isNews ? "bg-white font-medium" : "text-gray-500 hover:text-gray-900"
+            }`}
+          >
+            📰 업계 소식
+            {newsCount > 0 && (
+              <span className="ml-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[11px] font-semibold text-white">
+                {newsCount}
+              </span>
+            )}
+          </Link>
         </nav>
-        <IdeaFilters services={services} />
+        {!isNews && <IdeaFilters services={services} />}
       </div>
 
-      <IdeaBoard
-        key={status}
-        ideas={ideas}
-        services={services}
-        members={members}
-        meId={me.id}
-        today={todayStr()}
-        emptyText={q ? `"${q}" 검색 결과가 없어요.` : EMPTY_TEXT[status]}
-      />
+      {isNews ? (
+        <NewsBoard
+          items={listNews(one(params.all) === "1")}
+          includeRead={one(params.all) === "1"}
+          lastFetched={lastFetchedAt()}
+        />
+      ) : (
+        <IdeaBoard
+          key={status}
+          ideas={ideas}
+          services={services}
+          members={members}
+          meId={me.id}
+          today={todayStr()}
+          emptyText={q ? `"${q}" 검색 결과가 없어요.` : EMPTY_TEXT[status]}
+        />
+      )}
     </>
   );
 }

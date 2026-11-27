@@ -7,6 +7,7 @@ import { CHANNELS, FORMATS, IDEA_SOURCES, IDEA_STATUSES } from "@/lib/content-op
 import type { Channel, Format, IdeaSource, IdeaStatus } from "@/lib/content-options";
 import { listServices } from "@/lib/contents";
 import * as ideas from "@/lib/ideas";
+import * as news from "@/lib/news";
 
 const refresh = () => {
   revalidatePath("/ideas");
@@ -68,5 +69,60 @@ export async function scheduleIdea(formData: FormData) {
     },
     user.id,
   );
+  refresh();
+}
+
+// ── 업계 소식 탭 ─────────────────────────────────────────────
+
+// [지금 새로 가져오기]
+export async function refreshNews() {
+  await requireUser();
+  const { added, failed } = await news.fetchNews();
+  refresh();
+  return { added, failed };
+}
+
+// 기사 카드의 [소재로 보내기]
+export async function newsToIdea(newsId: number) {
+  const user = await requireUser();
+  const id = cleanId(newsId);
+  const item = news.getNews(id);
+  if (!item) throw new Error("기사를 찾을 수 없어요.");
+  if (item.idea_id) return;
+
+  const ideaId = ideas.createIdea(
+    {
+      title: item.title.slice(0, 200),
+      body: `업계 소식에서 가져옴 (${item.press} · ${item.published_at.slice(0, 10)})`,
+      service_id: null,
+      format: "cardnews",
+      source: "issue",
+      ref_url: item.link,
+      status: "candidate",
+    },
+    user.id,
+  );
+  news.linkNewsToIdea(id, ideaId);
+  refresh();
+}
+
+// 기사 카드의 [숨기기]
+export async function hideNews(newsId: number) {
+  await requireUser();
+  news.hideNews(cleanId(newsId));
+  refresh();
+}
+
+// 기사 제목을 눌러 원문을 열면 '읽음'으로 표시
+export async function readNews(newsId: number) {
+  await requireUser();
+  news.markNewsRead(cleanId(newsId));
+  refresh();
+}
+
+// [모두 읽음으로]
+export async function readAllNews() {
+  await requireUser();
+  news.markAllNewsRead();
   refresh();
 }
