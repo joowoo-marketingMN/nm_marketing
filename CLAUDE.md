@@ -58,6 +58,7 @@
 - 백업: 켤 때마다 `npm run backup` → `문서\wiseMate-backups` (30개 보관). `.env.local`의 `WISEMATE_BACKUP_DIR`로 위치 변경.
 - 복원: 서버 끄기 → 백업 파일을 `data\workspace.db`로 덮어쓰기 → 켜기.
 - **코드 수정 후 반영 순서:** 개발 서버(3001)에서 확인 → 사용자가 서버 창 닫기 → `update-wisemate.bat` → `start-wisemate.bat`.
+- 바탕화면 **wiseMate 폴더**에 바로가기 모음: 켜기 / 업데이트 / 계정 만들기 / 열기 / 수정 요청 메모.
 
 ## 남은 할 일
 - [ ] 로그인 시 wiseMate 자동 실행 (시작 프로그램, 최소화 창)
