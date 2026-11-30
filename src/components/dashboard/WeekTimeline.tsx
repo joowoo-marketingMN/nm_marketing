@@ -23,15 +23,15 @@ type Task = {
   service_id: number | null;
 };
 
-const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 const NEUTRAL = "#94a3b8"; // 서비스가 없는 업무 색
 const MAX_TASKS = 3; // 하루 칸에 보여줄 업무 수 (넘치면 +n)
-// 평일 5칸은 넓게, 주말 2칸은 조금 좁게
-const GRID = "grid-cols-[repeat(5,minmax(0,1fr))_repeat(2,minmax(0,0.7fr))]";
+// 양 끝의 주말(일·토) 칸은 조금 좁게, 가운데 평일 5칸은 넓게
+const GRID = "grid-cols-[minmax(0,0.7fr)_repeat(5,minmax(0,1fr))_minmax(0,0.7fr)]";
 
-// 이번 주 발행·업무 타임라인 (월~일 가로 배치, 서비스별 색 카드)
+// 이번 주 발행·업무 타임라인 (일~토 가로 배치, 서비스별 색 카드)
 export default function WeekTimeline({
-  monday,
+  weekStart,
   today,
   contents,
   tasks,
@@ -41,7 +41,7 @@ export default function WeekTimeline({
   nextHref,
   thisWeekHref,
 }: {
-  monday: string;
+  weekStart: string;
   today: string;
   contents: Content[];
   tasks: Task[];
@@ -51,7 +51,7 @@ export default function WeekTimeline({
   nextHref: string;
   thisWeekHref: string | null;
 }) {
-  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const colorOf = (serviceId: number | null) => services.find((s) => s.id === serviceId)?.color ?? NEUTRAL;
   const memberOf = (id: number | null) => members.find((m) => m.id === id);
   const range = `${Number(days[0].slice(5, 7))}월 ${Number(days[0].slice(8))}일 – ${Number(days[6].slice(5, 7))}월 ${Number(days[6].slice(8))}일`;
@@ -96,7 +96,7 @@ export default function WeekTimeline({
               const isToday = day === today;
               return (
                 <div key={day} className={`min-w-0 px-1 rounded-t-2xl pb-3 pt-2 text-center`}>
-                  <div className={`text-sm font-medium ${isToday ? "text-blue-600" : i >= 5 ? "text-gray-400" : "text-gray-500"}`}>
+                  <div className={`text-sm font-medium ${isToday ? "text-blue-600" : i === 0 || i === 6 ? "text-gray-400" : "text-gray-500"}`}>
                     {WEEKDAYS[i]}
                   </div>
                   <div

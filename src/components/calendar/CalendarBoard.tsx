@@ -6,7 +6,7 @@ import { monthGrid, shortDate } from "@/lib/dates";
 import ContentDialog from "./ContentDialog";
 import type { ContentItem, LinkedTaskItem, Member, ServiceItem } from "./types";
 
-const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
 // 발행 캘린더 본문: 월간 보기 / 리스트 보기 + 상세 창
 export default function CalendarBoard({
@@ -59,7 +59,7 @@ export default function CalendarBoard({
               <div
                 key={w}
                 className={`border-b border-gray-200 bg-gray-50 py-2 text-center text-xs font-medium ${
-                  i === 5 ? "text-blue-500" : i === 6 ? "text-red-500" : "text-gray-500"
+                  i === 0 ? "text-red-500" : i === 6 ? "text-blue-500" : "text-gray-500"
                 }`}
               >
                 {w}

@@ -7,7 +7,8 @@ import { listUsers, requireUser } from "@/lib/auth";
 import { FORMATS, IDEA_SOURCES, type Format, type IdeaSource } from "@/lib/content-options";
 import { contentsBetween, listServices } from "@/lib/contents";
 import { contentProgress, recentIdeas, weekTasks } from "@/lib/dashboard";
-import { addDays, longKoreanDate, mondayOf, shortDate, todayStr } from "@/lib/dates";
+import { addDays, koreanDate, longKoreanDate, shortDate, todayStr, weekStartOf } from "@/lib/dates";
+import { recentMeetings } from "@/lib/meetings";
 import { countNewNews, ensureWeeklyNews } from "@/lib/news";
 import { myOverdueTasks, myTasksForDay } from "@/lib/tasks";
 
@@ -37,17 +38,17 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
   // 볼 주: ?week=YYYY-MM-DD (없으면 이번 주)
   const rawWeek = (await searchParams).week;
   const weekParam = Array.isArray(rawWeek) ? rawWeek[0] : rawWeek;
-  const thisMonday = mondayOf(today);
-  const monday = weekParam && /^\d{4}-\d{2}-\d{2}$/.test(weekParam) ? mondayOf(weekParam) : thisMonday;
-  const sunday = addDays(monday, 6);
+  const thisWeekStart = weekStartOf(today);
+  const weekStart = weekParam && /^\d{4}-\d{2}-\d{2}$/.test(weekParam) ? weekStartOf(weekParam) : thisWeekStart;
+  const weekEnd = addDays(weekStart, 6);
 
-  const weekContents = contentsBetween(monday, sunday, { serviceId: null, channel: null, ownerId: null });
-  const tasksThisWeek = weekTasks(monday, sunday);
+  const weekContents = contentsBetween(weekStart, weekEnd, { serviceId: null, channel: null, ownerId: null });
+  const tasksThisWeek = weekTasks(weekStart, weekEnd);
 
   // 오른쪽: 오늘 할 일 + 진행 현황 (항상 '오늘'·'이번 주' 기준)
   const myToday = myTasksForDay(me.id, today);
   const overdue = myOverdueTasks(me.id, today);
-  const currentWeekTasks = monday === thisMonday ? tasksThisWeek : weekTasks(thisMonday, addDays(thisMonday, 6));
+  const currentWeekTasks = weekStart === thisWeekStart ? tasksThisWeek : weekTasks(thisWeekStart, addDays(thisWeekStart, 6));
   const done = currentWeekTasks.filter((t) => t.status === "done").length;
   const doing = currentWeekTasks.filter((t) => t.status === "doing").length;
   const todo = currentWeekTasks.length - done - doing;
@@ -55,6 +56,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
   const progress = contentProgress(today.slice(0, 7));
 
   const ideas = recentIdeas(4);
+  const meetings = recentMeetings(3);
   // 월요일 아침 10시가 지났는데 아직 안 모았으면 업계 소식을 모아 옵니다.
   await ensureWeeklyNews();
   const newsCount = countNewNews();
@@ -77,15 +79,15 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
         {/* 중앙: 주간 타임라인 */}
         <Card>
           <WeekTimeline
-            monday={monday}
+            weekStart={weekStart}
             today={today}
             contents={weekContents}
             tasks={tasksThisWeek}
             services={services}
             members={members}
-            prevHref={`/?week=${addDays(monday, -7)}`}
-            nextHref={`/?week=${addDays(monday, 7)}`}
-            thisWeekHref={monday === thisMonday ? null : "/"}
+            prevHref={`/?week=${addDays(weekStart, -7)}`}
+            nextHref={`/?week=${addDays(weekStart, 7)}`}
+            thisWeekHref={weekStart === thisWeekStart ? null : "/"}
           />
         </Card>
 
@@ -188,6 +190,66 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
                       {IDEA_SOURCES[idea.source as IdeaSource]} · {FORMATS[idea.format as Format]}
                     </span>
                     <span>{shortDate(idea.created_at.slice(0, 10))}</span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* 맨 아래: 최근 회의록 */}
+      <section className="mt-8">
+        <div className="mb-3 flex items-center justify-between px-1">
+          <h2 className="text-base font-bold">📝 최근 회의록</h2>
+          <Link href="/meetings" className="text-xs text-gray-400 hover:text-blue-600">
+            회의록 ›
+          </Link>
+        </div>
+        {meetings.length === 0 ? (
+          <Card className="text-center text-sm text-gray-400">
+            아직 회의록이 없어요.{" "}
+            <Link href="/meetings" className="font-medium text-blue-600 hover:underline">
+              회의록 쓰러 가기
+            </Link>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {meetings.map((m) => {
+              const lines = m.body
+                .split("\n")
+                .map((l) => l.replace(/^[-*•·\s]+/, "").trim())
+                .filter(Boolean);
+              return (
+                <Link
+                  key={m.id}
+                  href={`/meetings/${m.id}`}
+                  className="flex flex-col rounded-3xl border border-gray-100 bg-white p-5 shadow-[0_1px_4px_rgba(15,23,42,0.08)] transition hover:shadow-[0_3px_10px_rgba(15,23,42,0.12)]"
+                >
+                  <span className="mb-1.5 flex items-center gap-2 text-[11px] text-gray-400">
+                    {koreanDate(m.meeting_date)}
+                    {m.idea_count > 0 && (
+                      <span className="rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-700">
+                        💡 소재 {m.idea_count}
+                      </span>
+                    )}
+                  </span>
+                  <span className="mb-2 line-clamp-2 break-keep text-sm font-semibold text-gray-900">
+                    {m.title || "제목 없는 회의록"}
+                  </span>
+                  {lines.length > 0 && (
+                    <ul className="flex flex-col gap-1">
+                      {lines.slice(0, 3).map((line, i) => (
+                        <li key={i} className="flex items-start gap-1.5 text-xs text-gray-500">
+                          <span className="mt-[6px] h-1 w-1 shrink-0 rounded-full bg-gray-300" />
+                          <span className="line-clamp-1 break-keep">{line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <span className="mt-auto pt-3 text-[11px] text-gray-400">
+                    {lines.length > 3 && <>외 {lines.length - 3}줄 · </>}
+                    {m.updated_by_name ?? "?"}님 수정
                   </span>
                 </Link>
               );

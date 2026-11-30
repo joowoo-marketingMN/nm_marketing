@@ -44,6 +44,11 @@ export function listMeetings(q = ""): MeetingRow[] {
   );
 }
 
+// 대시보드 맨 아래에 보여줄 최근 회의록
+export function recentMeetings(limit = 3): MeetingRow[] {
+  return listMeetings().slice(0, limit);
+}
+
 export function getMeeting(id: number): Meeting | undefined {
   return queryOne<Meeting>(`${SELECT} WHERE m.id = ? AND m.deleted_at IS NULL`, id);
 }

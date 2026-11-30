@@ -33,10 +33,10 @@ export function shiftMonth(month: string, n: number) {
   return d.toISOString().slice(0, 7);
 }
 
-// 달력 칸에 들어갈 날짜들 (월요일 시작, 7의 배수)
+// 달력 칸에 들어갈 날짜들 (일요일 시작, 7의 배수)
 export function monthGrid(month: string): string[] {
   const first = month + "-01";
-  const weekday = (new Date(first + "T00:00:00Z").getUTCDay() + 6) % 7; // 월=0 … 일=6
+  const weekday = new Date(first + "T00:00:00Z").getUTCDay(); // 일=0 … 토=6
   const start = addDays(first, -weekday);
   const last = addDays(shiftMonth(month, 1) + "-01", -1);
   const days: string[] = [];
@@ -51,9 +51,10 @@ export function shortDate(date: string) {
   return `${date.slice(5, 7)}/${date.slice(8, 10)}(${w})`;
 }
 
-// 그 날짜가 속한 주의 월요일
-export function mondayOf(date: string) {
-  const weekday = (new Date(date + "T00:00:00Z").getUTCDay() + 6) % 7; // 월=0 … 일=6
+// 그 날짜가 속한 주의 첫날(일요일).
+// 달력처럼 일·월·화·수·목·금·토 순서로 보여주려고 일요일을 한 주의 시작으로 봅니다.
+export function weekStartOf(date: string) {
+  const weekday = new Date(date + "T00:00:00Z").getUTCDay(); // 일=0 … 토=6
   return addDays(date, -weekday);
 }
 
