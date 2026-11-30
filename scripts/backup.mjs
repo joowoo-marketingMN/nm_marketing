@@ -14,6 +14,9 @@ import path from "node:path";
 
 const KEEP = 30;
 
+// 기본 백업 위치 (이 PC 안)
+const FALLBACK_DIR = path.join(os.homedir(), "Documents", "wiseMate-backups");
+
 // .env.local 에서 WISEMATE_BACKUP_DIR 읽기 (없으면 기본 위치)
 function backupDir() {
   if (process.env.WISEMATE_BACKUP_DIR) return process.env.WISEMATE_BACKUP_DIR;
@@ -22,7 +25,24 @@ function backupDir() {
     const line = fs.readFileSync(envFile, "utf8").split(/\r?\n/).find((l) => l.startsWith("WISEMATE_BACKUP_DIR="));
     if (line) return line.slice("WISEMATE_BACKUP_DIR=".length).trim();
   }
-  return path.join(os.homedir(), "Documents", "wiseMate-backups");
+  return FALLBACK_DIR;
+}
+
+// 정해둔 폴더를 쓸 수 없으면(예: 구글 드라이브 앱이 꺼져 G: 가 없을 때)
+// 백업을 거르지 말고 이 PC 안에라도 남깁니다.
+function usableDir() {
+  const wanted = backupDir();
+  try {
+    fs.mkdirSync(wanted, { recursive: true });
+    return { dir: wanted, fellBack: false };
+  } catch (e) {
+    console.log(`\n[주의] 백업 폴더를 쓸 수 없습니다: ${wanted}`);
+    console.log(`       (${e.code === "ENOENT" ? "폴더가 없어요. 구글 드라이브 앱이 꺼져 있지 않은지 확인하세요." : e.message})`);
+    if (path.resolve(wanted) === path.resolve(FALLBACK_DIR)) throw e;
+    fs.mkdirSync(FALLBACK_DIR, { recursive: true });
+    console.log(`       대신 이 PC 안에 백업합니다: ${FALLBACK_DIR}\n`);
+    return { dir: FALLBACK_DIR, fellBack: true };
+  }
 }
 
 const source = path.join(process.cwd(), "data", "workspace.db");
@@ -31,8 +51,7 @@ if (!fs.existsSync(source)) {
   process.exit(0);
 }
 
-const dir = backupDir();
-fs.mkdirSync(dir, { recursive: true });
+const { dir, fellBack } = usableDir();
 
 const stamp = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Asia/Seoul",
@@ -62,3 +81,6 @@ const old = fs
 for (const f of old) fs.rmSync(path.join(dir, f));
 
 console.log(`백업 완료: ${target}${old.length ? ` (오래된 백업 ${old.length}개 정리)` : ""}`);
+if (fellBack) {
+  console.log("[주의] 원래 정해둔 폴더(구글 드라이브 등)에는 백업되지 않았습니다.");
+}
