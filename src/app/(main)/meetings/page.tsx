@@ -4,6 +4,7 @@ import PageHeader from "@/components/PageHeader";
 import { requireUser } from "@/lib/auth";
 import { listServices } from "@/lib/contents";
 import { koreanDate } from "@/lib/dates";
+import { previewLines } from "@/lib/meeting-lines";
 import { listMeetings } from "@/lib/meetings";
 import { newMeeting } from "./actions";
 
@@ -49,12 +50,7 @@ export default async function MeetingsPage({ searchParams }: PageProps<"/meeting
         <ul className="flex flex-col gap-2.5">
           {rows.map((m) => {
             const service = services.find((s) => s.id === m.service_id);
-            const preview = m.body
-              .split("\n")
-              .map((l) => l.replace(/^[-*•·\s]+/, "").trim())
-              .filter(Boolean)
-              .slice(0, 2)
-              .join(" · ");
+            const preview = previewLines(m.body, 2).join(" · ");
             return (
               <li key={m.id}>
                 <Link

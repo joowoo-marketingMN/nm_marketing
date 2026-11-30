@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { deleteMeeting, lineToIdea, saveMeeting } from "@/app/(main)/meetings/actions";
 import { longKoreanDate } from "@/lib/dates";
+import { parseMeetingBody } from "@/lib/meeting-lines";
 
 type Meeting = {
   id: number;
@@ -17,8 +18,6 @@ type Meeting = {
 };
 type Service = { id: number; name: string; color: string };
 
-// 글머리 기호(- · •)를 떼어낸 줄의 알맹이
-const clean = (line: string) => line.replace(/^[-*•·\s]+/, "").trim();
 
 export default function MeetingEditor({
   meeting,
@@ -40,7 +39,7 @@ export default function MeetingEditor({
   const label = "mb-1 block text-xs font-medium text-gray-500";
   const sent = new Set(sentTitles);
   const service = services.find((s) => s.id === meeting.service_id);
-  const lines = meeting.body.split("\n");
+  const lines = parseMeetingBody(meeting.body);
 
   // ── 고치는 중 ────────────────────────────────────────────
   if (editing) {
@@ -100,9 +99,13 @@ export default function MeetingEditor({
           placeholder={"한 줄에 하나씩 적어주세요.\n\n- SCONchat 12월 인스타 주 2회\n- 전자문서 고객사례 영상 찍자\n- 홈페이지 리뉴얼 일정 공유"}
           className={`${field} mb-2 font-normal leading-7`}
         />
-        <p className="mb-5 text-xs text-gray-400 break-keep">
-          저장한 뒤에는 각 줄 옆의 [💡 소재로] 버튼으로 콘텐츠 소재에 바로 보낼 수 있어요.
-        </p>
+        <div className="mb-5 text-xs text-gray-400 break-keep">
+          <p>
+            <b className="font-semibold text-gray-500">[대괄호]</b>로 감싼 줄은 큰 제목,{" "}
+            <b className="font-semibold text-gray-500">1.</b> 처럼 번호로 시작하는 줄은 중간 제목으로 보여요.
+          </p>
+          <p className="mt-0.5">저장한 뒤에는 내용 줄 옆의 [💡 소재로] 버튼으로 콘텐츠 소재에 바로 보낼 수 있어요.</p>
+        </div>
 
         <div className="flex items-center justify-between">
           <button
@@ -164,20 +167,38 @@ export default function MeetingEditor({
       </div>
 
       <div className="mt-5 border-t border-gray-100 pt-5">
-        {lines.filter((l) => l.trim()).length === 0 ? (
+        {lines.every((l) => l.kind === "blank") ? (
           <p className="py-6 text-center text-sm text-gray-400 break-keep">
             아직 내용이 없어요. [✏️ 고치기]를 눌러 적어보세요.
           </p>
         ) : (
           <ul className="flex flex-col">
             {lines.map((line, i) => {
-              const text = clean(line);
-              if (!text) return <li key={i} className="h-3" />;
+              if (line.kind === "blank") return <li key={i} className="h-3" />;
+
+              // 큰 제목 [공통 논의 사항] — 점도 버튼도 없이 진하게
+              if (line.kind === "heading") {
+                return (
+                  <li key={i} className={`px-2 text-sm font-bold text-gray-900 break-keep ${i === 0 ? "" : "mt-4"}`}>
+                    {line.text}
+                  </li>
+                );
+              }
+              // 중간 제목 "1. …" — 점 없이 조금 진하게
+              if (line.kind === "sub") {
+                return (
+                  <li key={i} className="mt-2 px-2 text-sm font-semibold text-gray-700 break-keep">
+                    {line.text}
+                  </li>
+                );
+              }
+
+              const text = line.text;
               const already = sent.has(text.slice(0, 200));
               return (
-                <li key={i} className="group flex items-start gap-2 rounded-lg px-2 py-1.5 hover:bg-gray-50">
-                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-gray-300" />
-                  <span className="flex-1 text-sm leading-7 break-keep">{text}</span>
+                <li key={i} className="group ml-4 flex items-start gap-2 rounded-lg px-2 py-1 hover:bg-gray-50">
+                  <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-gray-300" />
+                  <span className="flex-1 text-sm leading-7 text-gray-600 break-keep">{text}</span>
                   {already ? (
                     <span className="mt-0.5 shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
                       💡 소재로 보냄

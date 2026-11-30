@@ -8,6 +8,7 @@ import { FORMATS, IDEA_SOURCES, type Format, type IdeaSource } from "@/lib/conte
 import { contentsBetween, listServices } from "@/lib/contents";
 import { contentProgress, recentIdeas, weekTasks } from "@/lib/dashboard";
 import { addDays, koreanDate, longKoreanDate, shortDate, todayStr, weekStartOf } from "@/lib/dates";
+import { previewLines } from "@/lib/meeting-lines";
 import { recentMeetings } from "@/lib/meetings";
 import { countNewNews, ensureWeeklyNews } from "@/lib/news";
 import { myOverdueTasks, myTasksForDay } from "@/lib/tasks";
@@ -216,10 +217,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {meetings.map((m) => {
-              const lines = m.body
-                .split("\n")
-                .map((l) => l.replace(/^[-*•·\s]+/, "").trim())
-                .filter(Boolean);
+              const lines = previewLines(m.body, 99);
               return (
                 <Link
                   key={m.id}
