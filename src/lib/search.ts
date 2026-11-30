@@ -3,7 +3,7 @@ import { queryAll } from "./db";
 
 export type SearchHit = { id: number; title: string; sub: string | null; service_id: number | null };
 
-// 통합 검색: 업무·콘텐츠·소재·자료의 제목과 메모/내용에서 찾습니다. (각 20개까지)
+// 통합 검색: 업무·콘텐츠·소재·회의록·자료의 제목과 메모/내용에서 찾습니다. (각 20개까지)
 export function searchAll(q: string) {
   const like = `%${q}%`;
   return {
@@ -26,6 +26,14 @@ export function searchAll(q: string) {
       `SELECT id, title, substr(created_at, 1, 10) AS sub, service_id FROM ideas
         WHERE deleted_at IS NULL AND (title LIKE ? OR body LIKE ?)
         ORDER BY created_at DESC LIMIT 20`,
+      like,
+      like,
+    ),
+    meetings: queryAll<SearchHit>(
+      `SELECT id, title, meeting_date AS sub, service_id FROM meetings
+        WHERE deleted_at IS NULL AND (title LIKE ? OR body LIKE ? OR attendees LIKE ?)
+        ORDER BY meeting_date DESC LIMIT 20`,
+      like,
       like,
       like,
     ),

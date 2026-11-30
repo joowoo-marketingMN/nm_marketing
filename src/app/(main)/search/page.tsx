@@ -18,6 +18,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         { title: "✅ 업무", items: results.tasks, href: () => "/tasks?view=all" },
         { title: "📅 콘텐츠", items: results.contents, href: (h) => `/calendar?view=list${h.sub ? `&month=${h.sub.slice(0, 7)}` : ""}` },
         { title: "💡 소재", items: results.ideas, href: () => `/ideas?q=${encodeURIComponent(q)}` },
+        { title: "📝 회의록", items: results.meetings, href: (h) => `/meetings/${h.id}` },
         { title: "🗂 자료", items: results.assets, href: (h) => h.sub ?? "/assets", external: true },
       ]
     : [];

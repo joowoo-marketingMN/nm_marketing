@@ -32,6 +32,8 @@ export function setupDatabase(db) {
 
   // 예전 데이터 파일에 없던 칸이 있으면 추가
   addColumnIfMissing(db, "tasks", "content_id", "INTEGER REFERENCES contents(id)");
+  // 회의록에서 보낸 소재인지 표시 (회의록 기능 추가 전에 만든 데이터 파일용)
+  addColumnIfMissing(db, "ideas", "meeting_id", "INTEGER REFERENCES meetings(id)");
 
   const { n } = db.prepare("SELECT COUNT(*) AS n FROM services").get();
   if (n === 0) {

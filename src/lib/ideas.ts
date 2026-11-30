@@ -67,13 +67,14 @@ type IdeaInput = {
 };
 
 // 새 소재를 만들고, 만들어진 소재 번호를 돌려줍니다.
-export function createIdea(i: IdeaInput, createdBy: number): number {
+// (회의록에서 보낸 소재면 meetingId 에 회의록 번호가 들어옵니다)
+export function createIdea(i: IdeaInput, createdBy: number, meetingId: number | null = null): number {
   const result = db
     .prepare(
-      `INSERT INTO ideas (title, body, service_id, format, source, ref_url, status, created_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO ideas (title, body, service_id, format, source, ref_url, status, created_by, meeting_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(i.title, i.body, i.service_id, i.format, i.source, i.ref_url, i.status, createdBy);
+    .run(i.title, i.body, i.service_id, i.format, i.source, i.ref_url, i.status, createdBy, meetingId);
   return Number(result.lastInsertRowid);
 }
 

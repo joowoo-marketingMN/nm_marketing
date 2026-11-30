@@ -11,6 +11,7 @@ const menus = [
   { href: "/calendar", label: "발행 캘린더", icon: "📅" },
   { href: "/tasks", label: "업무 관리", icon: "✅" },
   { href: "/ideas", label: "콘텐츠 소재", icon: "💡" },
+  { href: "/meetings", label: "회의록", icon: "📝" },
   { href: "/assets", label: "자료실", icon: "🗂" },
   { href: "/settings", label: "설정", icon: "⚙" },
 ];

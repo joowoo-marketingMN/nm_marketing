@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS ideas (
   status     TEXT NOT NULL DEFAULT 'candidate'
              CHECK (status IN ('candidate', 'adopted', 'hold', 'scheduled')),
   content_id INTEGER REFERENCES contents(id),      -- 캘린더에 등록된 콘텐츠
+  meeting_id INTEGER,                              -- 회의록에서 보낸 소재면 그 회의록 번호
   created_by INTEGER REFERENCES users(id),
   created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
@@ -119,3 +120,19 @@ CREATE TABLE IF NOT EXISTS app_state (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
+
+-- 회의록 / 브레인스토밍 메모 (둘이 함께 고칠 수 있습니다)
+CREATE TABLE IF NOT EXISTS meetings (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  title        TEXT NOT NULL,
+  meeting_date TEXT NOT NULL,                     -- 회의한 날 (YYYY-MM-DD)
+  attendees    TEXT NOT NULL DEFAULT '',          -- 참석자 (자유롭게 적는 글)
+  body         TEXT NOT NULL DEFAULT '',          -- 회의 내용 (줄 단위로 적습니다)
+  service_id   INTEGER REFERENCES services(id),
+  created_by   INTEGER REFERENCES users(id),
+  updated_by   INTEGER REFERENCES users(id),      -- 마지막으로 고친 사람
+  created_at   TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+  updated_at   TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+  deleted_at   TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_meetings_date ON meetings(meeting_date DESC);
