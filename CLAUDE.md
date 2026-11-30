@@ -65,6 +65,10 @@
   구글 드라이브 앱이 꺼져 `G:`가 없으면 백업을 거르지 않고 `문서\wiseMate-backups`에 남기고 경고를 찍는다
   (2026-11-30에 실제로 겪음: 재부팅 후 드라이브 앱이 안 떠서 백업이 조용히 실패하고 있었음).
 - 복원: 서버 끄기 → 백업 파일을 `data\workspace.db`로 덮어쓰기 → 켜기.
+- **빌드가 깨질 때:** `Failed to open database / Loading persistence directory failed` 는
+  Turbopack 캐시(`.next`)가 망가진 것. `.next`를 통째로 지우고 다시 빌드하면 된다.
+  `update-wisemate.bat`이 이제 실패 시 한 번 자동으로 그렇게 재시도한다.
+  **주의:** 빌드가 실패하면 기존 빌드 결과물도 함께 날아가 프로그램을 켤 수 없게 된다(2026-11-30 겪음).
 - **코드 수정 후 반영 순서:** 개발 서버(3001)에서 확인 → 사용자가 서버 창 닫기 → `update-wisemate.bat` → `start-wisemate.bat`.
 - 바탕화면 **wiseMate 폴더**에 바로가기 모음: 켜기 / 업데이트 / 계정 만들기 / 열기 / 수정 요청 메모.
   바로가기와 자동 시작 등록은 `scripts/make-shortcuts.ps1`이 만든다(설치 때 자동 실행, 다시 돌려도 안전).

@@ -12,10 +12,20 @@ call npm run backup
 echo [wiseMate] Building the new version...
 call npm run build
 if errorlevel 1 (
+  rem The build cache in .next sometimes goes bad. Clear it and try once more.
   echo.
-  echo [wiseMate] Build FAILED. The previous version was not changed. Please tell Claude.
-  pause
-  exit /b 1
+  echo [wiseMate] Build failed. Clearing the build cache and trying again...
+  echo.
+  if exist ".next" rmdir /s /q ".next"
+  call npm run build
+  if errorlevel 1 (
+    echo.
+    echo [wiseMate] Build FAILED twice. Please screenshot this window and tell Claude.
+    echo [wiseMate] wiseMate cannot start until this is fixed.
+    pause
+    exit /b 1
+  )
+  echo [wiseMate] The second try worked.
 )
 
 echo.
