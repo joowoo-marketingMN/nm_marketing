@@ -33,6 +33,8 @@ const INCLUDE = [
   "wiseMate 꾸러미 만들기.bat",
   "wiseMate 바로실행 꾸러미 만들기.bat",
   "start-wisemate.bat",
+  "wiseMate 켜기 (앱으로).vbs",
+  "wiseMate 끄기.bat",
   "update-wisemate.bat",
   "add-user.bat",
   "설치 안내.txt",

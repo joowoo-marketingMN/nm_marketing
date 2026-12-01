@@ -28,4 +28,8 @@ echo [wiseMate] Running.  This PC: http://localhost:3000
 echo [wiseMate] Closing this window stops wiseMate for everyone.
 echo.
 call npm run start
+
+rem When started with no window ("quiet"), there is nobody to see a pause.
+rem Stopping here would leave an invisible process waiting forever.
+if /i "%~1"=="quiet" exit /b 0
 pause

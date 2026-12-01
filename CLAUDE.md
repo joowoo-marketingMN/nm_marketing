@@ -60,7 +60,7 @@
 ## 운영 (이 PC = 운영 PC, IP 192.168.231.28)
 | | 운영 | 개발 |
 |---|---|---|
-| 실행 | `start-wisemate.bat` (바탕화면 "wiseMate 켜기") | `npm run dev` |
+| 실행 | 바탕화면 "wiseMate 켜기" (= `wiseMate 켜기 (앱으로).vbs`) | `npm run dev` |
 | 주소 | http://localhost:3000 (동료: http://192.168.231.28:3000) | http://localhost:3001 |
 | 데이터 | `data/` (**실제 데이터, 테스트 금지**) | `data-dev/` (가상 데이터, `npm run seed-dev`) |
 
@@ -74,7 +74,12 @@
   Turbopack 캐시(`.next`)가 망가진 것. `.next`를 통째로 지우고 다시 빌드하면 된다.
   `update-wisemate.bat`이 이제 실패 시 한 번 자동으로 그렇게 재시도한다.
   **주의:** 빌드가 실패하면 기존 빌드 결과물도 함께 날아가 프로그램을 켤 수 없게 된다(2026-11-30 겪음).
-- **코드 수정 후 반영 순서:** 개발 서버(3001)에서 확인 → 사용자가 서버 창 닫기 → `update-wisemate.bat` → `start-wisemate.bat`.
+- **코드 수정 후 반영 순서:** 개발 서버(3001)에서 확인 → 사용자가 **[wiseMate 끄기]** → `update-wisemate.bat` → **[wiseMate 켜기]**.
+- **켜는 방식(2026-12-01부터):** `wiseMate 켜기 (앱으로).vbs` 가 ①`start-wisemate.bat quiet` 를 **창 없이** 띄우고
+  ②`scripts/open-wisemate.bat` 이 3000 포트가 열릴 때까지 기다렸다가 크롬 `--app=` 모드로 **주소창 없는 창**을 연다.
+  까만 창이 안 보이므로 끄려면 **`wiseMate 끄기.bat`**(3000에서 듣고 있는 node.exe만 종료)을 쓴다.
+  `quiet` 인자가 없으면 `start-wisemate.bat` 끝에서 `pause` 하므로, 숨겨서 돌릴 때는 반드시 `quiet` 를 넘길 것.
+  창 아이콘은 `src/app/icon.png`(파비콘)과 `public/brand/logo.ico`(바로가기용).
 - 바탕화면 **wiseMate 폴더**에 바로가기 모음: 켜기 / 업데이트 / 계정 만들기 / 열기 / 수정 요청 메모.
   바로가기와 자동 시작 등록은 `scripts/make-shortcuts.ps1`이 만든다(설치 때 자동 실행, 다시 돌려도 안전).
 - **다른 PC에 쓰게 하는 방법 2가지**
