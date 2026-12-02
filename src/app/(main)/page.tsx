@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AutoRefresh from "@/components/AutoRefresh";
 import Character from "@/components/Character";
 import SearchBox from "@/components/SearchBox";
 import TodayChecklist from "@/components/dashboard/TodayChecklist";
@@ -64,6 +65,8 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="mx-auto max-w-7xl">
+      {/* 동료가 고친 내용이 새로고침 없이 보이도록 1분마다 최신 내용을 가져옵니다 */}
+      <AutoRefresh seconds={60} />
       {/* 상단: 날짜 + 통합 검색 */}
       <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
